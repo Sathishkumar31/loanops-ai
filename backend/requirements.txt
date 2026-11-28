@@ -1,0 +1,27 @@
+# API
+fastapi
+uvicorn[standard]
+pydantic
+pydantic-settings
+
+# Database
+sqlalchemy
+alembic
+psycopg[binary]
+
+# AI and Agent Orchestration
+langchain
+langchain-openai
+langgraph
+
+# Messaging and Cache
+aiokafka
+redis
+
+# Utilities
+python-dotenv
+httpx
+
+# Testing
+pytest
+pytest-asyncio
