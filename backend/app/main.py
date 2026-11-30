@@ -1,6 +1,8 @@
 from fastapi import FastAPI, HTTPException
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
+from backend.app.services.redis_service import check_redis
+from backend.app.events.kafka_service import check_kafka
 
 from backend.app.database.session import engine
 
@@ -46,3 +48,46 @@ async def database_health():
             status_code=503,
             detail="Database connection failed",
         )
+
+@app.get("/health/infra")
+async def infrastructure_health():
+
+    results = {
+        "redis": "unavailable",
+        "kafka": "unavailable",
+    }
+
+    kafka_topics = []
+
+    try:
+        if await check_redis():
+            results["redis"] = "healthy"
+    except Exception:
+        pass
+
+    try:
+        kafka_topics = await check_kafka()
+        results["kafka"] = "healthy"
+    except Exception:
+        pass
+
+    overall_status = (
+        "healthy"
+        if all(value == "healthy" for value in results.values())
+        else "degraded"
+    )
+
+    if overall_status != "healthy":
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "status": overall_status,
+                "services": results,
+            },
+        )
+
+    return {
+        "status": overall_status,
+        "services": results,
+        "kafka_topics": kafka_topics,
+    }
