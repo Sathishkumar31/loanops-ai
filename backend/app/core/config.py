@@ -6,6 +6,7 @@ class Settings(BaseSettings):
     APP_ENV: str = "dev"
     DEBUG: bool = True
     LOG_LEVEL: str = "INFO"
+    LANGGRAPH_DATABASE_URL: str = ""
 
     DATABASE_URL: str
 
