@@ -10,7 +10,10 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
 )
+import uuid
 
+from sqlalchemy.dialects.postgresql import UUID, JSONB
+from sqlalchemy.sql import func
 from backend.app.database.base import Base
 
 class Customer(Base):
@@ -46,12 +49,6 @@ class ProcessedEvent(Base):
     )
 
 
-import uuid
-
-from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy.sql import func
-
-
 class HumanReviewRecord(Base):
     __tablename__ = "human_review_records"
 
@@ -59,7 +56,7 @@ class HumanReviewRecord(Base):
         UniqueConstraint(
             "thread_id",
             "review_stage",
-            name="uq_human_review_thread_stage",
+            name="uq_pending_approval_thread_stage",
         ),
     )
 
@@ -80,4 +77,46 @@ class HumanReviewRecord(Base):
         DateTime(timezone=True),
         server_default=func.now(),
         nullable=False,
+    )
+
+
+class PendingApproval(Base):
+    __tablename__ = "pending_approvals"
+
+    approval_id = Column(
+        UUID(as_uuid=True),
+        primary_key=True,
+        default=uuid.uuid4,
+    )
+
+    loan_id = Column(
+    String(100),
+    nullable=False,
+    index=True,
+    )
+
+    customer_id = Column(String(100), nullable=False)
+    thread_id = Column(String(200), nullable=False)
+    review_stage = Column(String(50), nullable=False)
+
+    review_payload = Column(
+        JSONB,
+        nullable=False,
+    )
+
+    status = Column(
+        String(30),
+        nullable=False,
+        default="pending",
+    )
+
+    created_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
+
+    resolved_at = Column(
+        DateTime(timezone=True),
+        nullable=True,
     )

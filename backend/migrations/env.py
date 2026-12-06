@@ -29,13 +29,20 @@ target_metadata = Base.metadata
 # ... etc.
 
 def include_object(object, name, type_, reflected, compare_to):
-    if type_ == "table" and reflected and name in {
+    protected_tables = {
         "checkpoints",
         "checkpoint_blobs",
         "checkpoint_writes",
         "checkpoint_migrations",
-    }:
+    }
+
+    if type_ == "table" and name in protected_tables:
         return False
+
+    if type_ == "index" and reflected:
+        if getattr(object, "table", None) is not None:
+            if object.table.name in protected_tables:
+                return False
 
     return True
 

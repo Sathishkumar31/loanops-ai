@@ -3,7 +3,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from backend.app.services.redis_service import check_redis
 from backend.app.events.kafka_service import check_kafka
-
+from backend.app.api.loans import router as loans_router
 from backend.app.database.session import engine
 
 
@@ -13,6 +13,7 @@ app = FastAPI(
     version="0.1.0",
 )
 
+app.include_router(loans_router)
 
 @app.get("/")
 async def root():
