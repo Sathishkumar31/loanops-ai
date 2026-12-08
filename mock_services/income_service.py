@@ -19,6 +19,11 @@ MOCK_INCOME_RECORDS = {
     "monthly_bank_credits": [45000, 47000, 46000],
     "currency": "INR",
     },
+    "CUST-2005": {
+    "declared_monthly_income": 80000,
+    "monthly_bank_credits": [79000, 81000, 80000],
+    "currency": "INR",
+    },
 }
 
 

@@ -19,6 +19,11 @@ MOCK_KYC_RECORDS = {
     "identity_match": True,
     "provider": "MockKYC",
     },
+    "CUST-2005": {
+    "verification_status": "verified",
+    "identity_match": True,
+    "provider": "MockKYC",
+    },
 }
 
 

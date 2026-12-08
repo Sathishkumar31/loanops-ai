@@ -29,7 +29,10 @@ def test_intake_and_kyc_success():
     assert result["intake_result"]["status"] == "passed"
     assert result["kyc_result"]["status"] == "passed"
     assert result["income_result"]["status"] == "passed"
-    assert result["workflow_status"] == "income_completed"
+    assert result["workflow_status"] == "policy_passed"
+    assert "risk_result" in result
+    assert "policy_result" in result
+    assert result["policy_result"]["policy_status"] == "pass"
 
 
 def test_kyc_failure_routes_to_review():

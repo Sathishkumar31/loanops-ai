@@ -27,6 +27,8 @@ def run_human_review(
         "income_result": state.get("income_result"),
         "errors": state.get("errors", []),
         "allowed_decisions": sorted(ALLOWED_DECISIONS),
+        "risk_result": state.get("risk_result"),
+        "policy_result": state.get("policy_result"),
     }
 
     # Pause until a human submits a decision.
@@ -82,8 +84,12 @@ def run_human_review(
         }
 
     return {
-        "human_review_result": result,
-        "current_step": "human_review",
-        "next_action": "continue",
-        "workflow_status": "human_review_resolved",
+    "human_review_result": result,
+    "current_step": "human_review",
+    "next_action": (
+        "stop"
+        if current_step in {"risk", "policy"}
+        else "continue"
+    ),
+    "workflow_status": "human_review_resolved",
     }

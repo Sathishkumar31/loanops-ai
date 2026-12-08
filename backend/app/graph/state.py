@@ -28,3 +28,8 @@ class LoanWorkflowState(TypedDict, total=False):
     #human_review
     human_review_request: dict[str, Any]
     human_review_result: dict[str, Any]
+
+    # Risk and policy results
+    risk_result: dict[str, Any]
+    policy_result: dict[str, Any]
+    credit_result: dict[str, Any]
