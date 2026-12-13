@@ -4,6 +4,10 @@ from backend.app.agents.kyc_agent import run_kyc_agent
 from backend.app.agents.income_agent import run_income_agent
 from backend.app.agents.risk_agent import run_risk_agent
 from backend.app.services.policy_engine import evaluate_loan_policy
+from backend.app.agents.investigation_agent import run_investigation_agent
+from backend.app.services.investigation_persistence import (
+    persist_investigation_result,
+)
 
 def intake_node(state: LoanWorkflowState) -> dict:
     application = state.get("application_data", {})
@@ -118,5 +122,37 @@ def policy_node(state: LoanWorkflowState) -> dict:
         "next_action": "continue" if passed else "manual_review",
         "workflow_status": (
             "policy_passed" if passed else "policy_review_required"
+        ),
+    }
+
+def investigation_node(state: LoanWorkflowState) -> dict:
+    result = run_investigation_agent(state)
+
+    loan_id = state.get("loan_id")
+    customer_id = state.get("customer_id")
+
+    if not loan_id or not customer_id:
+        raise ValueError(
+            "Cannot persist investigation without loan_id and customer_id"
+        )
+
+    persistence_result = persist_investigation_result(
+        loan_id=loan_id,
+        customer_id=customer_id,
+        investigation_result=result,
+    )
+
+    result["persistence"] = persistence_result
+
+    has_findings = result.get("finding_count", 0) > 0
+
+    return {
+        "investigation_result": result,
+        "current_step": "investigation",
+        "next_action": "continue",
+        "workflow_status": (
+            "investigation_findings_detected"
+            if has_findings
+            else "investigation_completed"
         ),
     }

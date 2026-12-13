@@ -120,3 +120,67 @@ class PendingApproval(Base):
         DateTime(timezone=True),
         nullable=True,
     )
+
+
+class InvestigationCase(Base):
+    __tablename__ = "investigation_cases"
+
+    case_id = Column(
+        UUID(as_uuid=True),
+        primary_key=True,
+        default=uuid.uuid4,
+    )
+
+    loan_id = Column(String(100), nullable=False, index=True)
+    customer_id = Column(String(100), nullable=False)
+
+    investigation_type = Column(String(100), nullable=False)
+    status = Column(String(30), nullable=False, default="open")
+    severity = Column(String(20), nullable=False, default="medium")
+
+    findings = Column(JSONB, nullable=False, default=list)
+    summary = Column(Text, nullable=True)
+
+    created_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
+
+    updated_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
+    )
+
+
+class ExceptionRecord(Base):
+    __tablename__ = "exception_records"
+
+    exception_id = Column(
+        UUID(as_uuid=True),
+        primary_key=True,
+        default=uuid.uuid4,
+    )
+
+    loan_id = Column(String(100), nullable=False, index=True)
+    case_id = Column(
+        UUID(as_uuid=True),
+        nullable=True,
+    )
+
+    exception_type = Column(String(100), nullable=False)
+    severity = Column(String(20), nullable=False)
+    status = Column(String(30), nullable=False, default="open")
+
+    description = Column(Text, nullable=False)
+    resolution = Column(Text, nullable=True)
+
+    created_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
+
+    resolved_at = Column(DateTime(timezone=True), nullable=True)

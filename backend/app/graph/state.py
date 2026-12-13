@@ -14,6 +14,15 @@ class LoanWorkflowState(TypedDict, total=False):
     kyc_result: dict[str, Any]
     income_result: dict[str, Any]
 
+        # Agent results
+    intake_result: dict[str, Any]
+    kyc_result: dict[str, Any]
+    income_result: dict[str, Any]
+    risk_result: dict[str, Any]
+    policy_result: dict[str, Any]
+    credit_result: dict[str, Any]
+    investigation_result: dict[str, Any]
+
     # Workflow control
     current_step: str
     next_action: str
@@ -22,8 +31,6 @@ class LoanWorkflowState(TypedDict, total=False):
     # Overall workflow status
     workflow_status: str
 
-    # kyc result
-    kyc_result: dict[str, Any]
 
     #human_review
     human_review_request: dict[str, Any]

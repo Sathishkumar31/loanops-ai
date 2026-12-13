@@ -7,6 +7,7 @@ from backend.app.graph.nodes import (
     kyc_node,
     income_node,
     risk_node,
+    investigation_node,
     policy_node,
 )
 from backend.app.agents.human_review_agent import run_human_review
@@ -25,7 +26,11 @@ def route_after_income(state: LoanWorkflowState) -> str:
 
 
 def route_after_risk(state: LoanWorkflowState) -> str:
-    return "policy" if state.get("next_action") == "continue" else "human_review"
+    return (
+        "investigation"
+        if state.get("next_action") == "continue"
+        else "human_review"
+    )
 
 
 def route_after_policy(state: LoanWorkflowState) -> str:
@@ -50,6 +55,8 @@ def route_after_human_review(state: LoanWorkflowState) -> str:
     # outside this automated workflow.
     return "stop"
 
+def route_after_investigation(state: LoanWorkflowState) -> str:
+    return "policy"
 
 def build_loan_workflow(checkpointer=None):
     graph = StateGraph(LoanWorkflowState)
@@ -60,6 +67,7 @@ def build_loan_workflow(checkpointer=None):
     graph.add_node("risk", risk_node)
     graph.add_node("policy", policy_node)
     graph.add_node("human_review", run_human_review)
+    graph.add_node("investigation", investigation_node)
 
     graph.add_edge(START, "intake")
 
@@ -67,6 +75,18 @@ def build_loan_workflow(checkpointer=None):
         "intake",
         route_after_intake,
         {"kyc": "kyc", "stop": END},
+    )
+
+    graph.add_conditional_edges(
+        "risk",
+        route_after_risk,
+        {"investigation": "investigation", "human_review": "human_review"},
+    )
+
+    graph.add_conditional_edges(
+        "investigation",
+        route_after_investigation,
+        {"policy": "policy"},
     )
 
     graph.add_conditional_edges(
@@ -79,12 +99,6 @@ def build_loan_workflow(checkpointer=None):
         "income",
         route_after_income,
         {"risk": "risk", "human_review": "human_review"},
-    )
-
-    graph.add_conditional_edges(
-        "risk",
-        route_after_risk,
-        {"policy": "policy", "human_review": "human_review"},
     )
 
     graph.add_conditional_edges(

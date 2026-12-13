@@ -31,15 +31,11 @@ def get_loan_workflow_state(loan_id: str) -> dict:
         state = snapshot.values
 
         return {
-            "loan_id": loan_id,
-            "customer_id": state.get("customer_id"),
-            "workflow_status": state.get("workflow_status"),
-            "current_step": state.get("current_step"),
-            "next_action": state.get("next_action"),
             "kyc_result": state.get("kyc_result"),
             "income_result": state.get("income_result"),
+            "risk_result": state.get("risk_result"),
+            "policy_result": state.get("policy_result"),
             "human_review_result": state.get("human_review_result"),
-            "waiting_for_review": "human_review" in snapshot.next,
         }
 
 def get_review_history(loan_id: str) -> list[dict]:
