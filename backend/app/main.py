@@ -5,7 +5,7 @@ from backend.app.services.redis_service import check_redis
 from backend.app.events.kafka_service import check_kafka
 from backend.app.api.loans import router as loans_router
 from backend.app.database.session import engine
-
+from backend.app.api.investigations import router as investigations_router
 
 app = FastAPI(
     title="LoanOps AI",
@@ -14,6 +14,7 @@ app = FastAPI(
 )
 
 app.include_router(loans_router)
+app.include_router(investigations_router)
 
 @app.get("/")
 async def root():
