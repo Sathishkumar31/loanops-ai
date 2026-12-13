@@ -37,6 +37,7 @@ class Customer(Base):
         nullable=False,
     )
 
+
 class ProcessedEvent(Base):
     __tablename__ = "processed_events"
 
@@ -47,7 +48,25 @@ class ProcessedEvent(Base):
         server_default=func.now(),
         nullable=False,
     )
-
+    status = Column(
+        String(30),
+        nullable=False,
+        default="received",
+        server_default="completed",
+    )
+    processing_token = Column(
+        UUID(as_uuid=True),
+        nullable=True,
+        index=False,
+    )
+    loan_id = Column(String(100), nullable=True)
+    error_message = Column(Text, nullable=True)
+    updated_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
+    )
 
 class HumanReviewRecord(Base):
     __tablename__ = "human_review_records"

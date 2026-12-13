@@ -13,8 +13,8 @@ async def main():
         event = EventEnvelope(
             event_type="loan.application.created",
             payload={
-                "loan_id": "LOAN-1001",
-                "customer_id": "CUST-1001",
+                "loan_id": "LOAN-KAFKA-2001",
+                "customer_id": "CUST-2001",
                 "requested_amount": 500000,
                 "currency": "INR",
                 "loan_type": "personal",
